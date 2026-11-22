@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/syne';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Same tokens as the Nugget app (dark theme): near-black blue-grey, hairline borders, square corners. */
+:root {
+  --background: oklch(0.165 0.012 270);
+  --foreground: oklch(0.93 0.005 270);
+  --card: oklch(0.19 0.013 270);
+  --muted: oklch(0.21 0.012 270);
+  --muted-foreground: oklch(0.67 0.015 270);
+  --border: oklch(1 0 0 / 13%);
+  --ring: oklch(0.65 0.21 265);
+  --sidebar: oklch(0.145 0.012 270);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Syne Variable', 'Inter Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+
+  /* Category colours, as in the app. */
+  --color-acc-blue: oklch(0.62 0.22 265);
+  --color-acc-coral: oklch(0.68 0.18 32);
+  --color-acc-violet: oklch(0.62 0.23 295);
+  --color-acc-amber: oklch(0.78 0.16 75);
+  --color-acc-crimson: oklch(0.6 0.24 17);
+  --color-acc-pink: oklch(0.63 0.23 350);
+  --color-acc-yellow: oklch(0.86 0.17 100);
+  --color-acc-green: oklch(0.72 0.17 130);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+  html, body { overflow-x: clip; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); }
+  ::selection { background: var(--color-acc-blue); color: white; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+@layer components {
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tag {
+    @apply inline-flex items-center border px-2 py-1 leading-none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 9px);
+  }
+}
+
+/* Faint blueprint grid behind the page, as in the app. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Entrance: content rises in once. Skipped entirely for reduced motion. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise { animation: none; }
+}
