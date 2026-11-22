@@ -7,7 +7,7 @@ import { EASE_OUT } from './smooth'
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 40, restDelta: 0.001 })
-  return <motion.div aria-hidden className="absolute inset-x-0 -bottom-px h-px origin-left bg-acc-blue" style={{ scaleX }} />
+  return <motion.div aria-hidden className="absolute inset-x-0 -bottom-px h-px origin-left bg-acc-amber" style={{ scaleX }} />
 }
 
 const TICKS = Array.from({ length: 51 }, (_, i) => i * 2)
