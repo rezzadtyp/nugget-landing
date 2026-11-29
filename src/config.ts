@@ -15,7 +15,7 @@ export const COMMUNITY = {
 export const DASHBOARD_URL = 'https://dash.nuggetstream.my.id'
 
 /** Where the installers live (same bucket the in-app updater reads). Bump the versions after each release. */
-export const RELEASES = 'https://down.nuggetstream.my.id'
+export const RELEASES = 'https://down.nuggetstream.my.id/nugget'
 export const DOWNLOADS = {
   windows: { version: '1.0.0', file: 'Nugget-1.0.0-win-x64.exe', label: 'Windows', note: { en: '64-bit installer', id: 'Installer 64-bit' } },
   linux: { version: '1.0.0', file: 'Nugget-1.0.0-linux-x86_64.AppImage', label: 'Linux', note: { en: 'AppImage', id: 'AppImage' } },
