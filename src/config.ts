@@ -6,8 +6,8 @@ export const DOWNLOAD_PAGE = '/download/'
 
 /** Community links in the footer. TODO: fill in the real invite, profile and address before going live. */
 export const COMMUNITY = {
-  discord: 'https://discord.gg/YOUR-INVITE',
-  tiktok: 'https://www.tiktok.com/@YOUR-HANDLE',
+  discord: 'https://discord.gg/',
+  tiktok: 'https://www.tiktok.com/',
   email: 'support@nuggetstream.my.id',
 }
 
@@ -15,13 +15,13 @@ export const COMMUNITY = {
 export const DASHBOARD_URL = 'https://dash.nuggetstream.my.id'
 
 /** Where the installers live (same bucket the in-app updater reads). Bump the versions after each release. */
-export const RELEASES = '..'
+export const RELEASES = 'https://down.nuggetstream.my.id'
 export const DOWNLOADS = {
-  windows: { version: '0.1.12', file: 'Nugget-0.1.12-win-x64.exe', label: 'Windows', note: { en: '64-bit installer', id: 'Installer 64-bit' } },
-  linux: { version: '0.1.10', file: 'Nugget-0.1.10-linux-x86_64.AppImage', label: 'Linux', note: { en: 'AppImage', id: 'AppImage' } },
+  windows: { version: '1.0.0', file: 'Nugget-1.0.0-win-x64.exe', label: 'Windows', note: { en: '64-bit installer', id: 'Installer 64-bit' } },
+  linux: { version: '1.0.0', file: 'Nugget-1.0.0-linux-x86_64.AppImage', label: 'Linux', note: { en: 'AppImage', id: 'AppImage' } },
 } as const
 /** Flip to true once the installers are uploaded; until then the download buttons go nowhere. */
-export const DOWNLOAD_LINKS_READY = false
+export const DOWNLOAD_LINKS_READY = true
 export const downloadUrl = (os: keyof typeof DOWNLOADS) => (DOWNLOAD_LINKS_READY ? `${RELEASES}/${DOWNLOADS[os].file}` : '#download')
 
 export type Accent = 'blue' | 'coral' | 'violet' | 'amber' | 'crimson' | 'pink' | 'green'
