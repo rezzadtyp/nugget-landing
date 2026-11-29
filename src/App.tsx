@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import clsx from 'clsx'
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
-  ArrowDown,
   ArrowRight,
-  Broadcast,
+  Check,
   Crown,
   DownloadSimple,
   HandCoins,
@@ -14,87 +13,41 @@ import {
   MusicNotes,
   SpeakerHigh,
   SquaresFour,
+  Stack,
   Flask,
+  ChatCircleText,
+  AppWindow,
+  AppleLogo,
+  Waveform,
   WindowsLogo,
   type Icon,
 } from '@phosphor-icons/react'
-import icon from './assets/icon.png'
 import nuggetBg from './assets/nugget-bg.webp'
 import overview from './assets/screens/overview.webp'
-import gifts from './assets/screens/gifts.webp'
-import songs from './assets/screens/song-requests.webp'
-import giftBoard from './assets/screens/gift-leaderboard.webp'
-import likeBoard from './assets/screens/like-leaderboard.webp'
-import chat from './assets/screens/chat.webp'
-import mic from './assets/screens/mic-avatar.webp'
-import { ACCENT, DOWNLOADS, RELEASED, downloadUrl, type Accent } from './config'
+import { DEMOS } from './demo/demos'
+import { ACCENT, DASHBOARD_URL, DOWNLOAD_PAGE, RELEASED, type Accent } from './config'
+import { Footer, Header, Setup } from './shared'
 import { NumBadge, SectionStrip } from './ui'
-import { Appear, CountUp, ScrollProgressBar, ScrollRuler, Words } from './motion'
+import { Appear, CountUp, ScrollRuler, Words } from './motion'
 import { EASE_OUT, scrollToY, useMediaQuery, useSmoothScroll } from './smooth'
-
-const NAV = [
-  { href: '#features', label: 'Features' },
-  { href: '#tour', label: 'Tour' },
-  { href: '#setup', label: 'Setup' },
-]
 
 export default function App() {
   useSmoothScroll()
   return (
     <MotionConfig reducedMotion="user">
       <ScrollRuler />
-      <Header />
+      <Header home />
       <main>
         <Hero />
         <Facts />
         <Features />
         <Tour />
+        <Plans />
         <Setup />
         <Closing />
       </main>
       <Footer />
     </MotionConfig>
-  )
-}
-
-function Logo() {
-  return (
-    <a href="#top" className="flex items-center gap-2.5" aria-label="Nugget home">
-      <img src={icon} alt="" width={28} height={28} className="size-7" />
-      <span className="font-display text-lg font-bold tracking-tight">NUGGET</span>
-    </a>
-  )
-}
-
-function Header() {
-  return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 md:px-10">
-        <Logo />
-        <nav className="hidden items-center md:flex" aria-label="Sections">
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="label-mono px-4 py-2 text-muted-foreground transition-colors hover:text-foreground">
-              {n.label}
-            </a>
-          ))}
-        </nav>
-        {RELEASED ? (
-          <a
-            href="#download"
-            className="label-mono flex h-9 items-center gap-2 bg-foreground px-4 font-medium text-background transition-opacity hover:opacity-90"
-          >
-            <DownloadSimple className="size-4" weight="bold" />
-            Download
-          </a>
-        ) : (
-          <span className="label-mono flex h-9 items-center gap-2 border border-acc-amber/50 px-4 text-acc-amber">
-            <span className="size-1.5 animate-pulse bg-acc-amber motion-reduce:animate-none" />
-            Coming soon
-          </span>
-        )}
-      </div>
-      <ScrollProgressBar />
-    </header>
   )
 }
 
@@ -105,44 +58,30 @@ function ComingSoon({ id }: { id?: string }) {
       <span className="size-2 shrink-0 animate-pulse bg-acc-amber motion-reduce:animate-none" />
       <span className="flex flex-col leading-tight">
         <span className="label-mono font-semibold text-acc-amber">Coming soon</span>
-        <span className="font-mono text-[11px] text-muted-foreground">Windows &amp; Linux</span>
+        <span className="font-mono text-[11px] text-muted-foreground">Windows &amp; Linux · macOS soon</span>
       </span>
       <span className="ml-auto flex items-center gap-2 text-muted-foreground">
         <WindowsLogo className="size-5" weight="fill" aria-hidden />
         <LinuxLogo className="size-5" weight="fill" aria-hidden />
+        <AppleLogo className="size-5 opacity-40" weight="fill" aria-hidden />
       </span>
     </div>
   )
 }
 
-function DownloadButtons({ id }: { id?: string }) {
+/** The landing page's call to action: one button to the download page, or the "Coming soon" card before release. */
+function DownloadCta({ id }: { id?: string }) {
   if (!RELEASED) return <ComingSoon id={id} />
   return (
-    <div id={id} className="flex flex-col gap-3 sm:flex-row">
-      <a
-        href={downloadUrl('windows')}
-        className="group flex h-14 items-center gap-3 bg-foreground px-5 text-background transition-opacity hover:opacity-90"
-      >
-        <WindowsLogo className="size-6" weight="fill" />
-        <span className="flex flex-col leading-tight">
-          <span className="label-mono font-semibold">Download for Windows</span>
-          <span className="font-mono text-[11px] opacity-60">
-            v{DOWNLOADS.windows.version} · {DOWNLOADS.windows.note}
-          </span>
-        </span>
-        <ArrowDown className="ml-auto size-4 transition-transform group-hover:translate-y-0.5 sm:ml-4" weight="bold" />
-      </a>
-      <a href={downloadUrl('linux')} className="group flex h-14 items-center gap-3 border px-5 transition-colors hover:bg-foreground/[0.06]">
-        <LinuxLogo className="size-6" weight="fill" />
-        <span className="flex flex-col leading-tight">
-          <span className="label-mono font-semibold">Linux</span>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            v{DOWNLOADS.linux.version} · {DOWNLOADS.linux.note}
-          </span>
-        </span>
-        <ArrowDown className="ml-auto size-4 transition-transform group-hover:translate-y-0.5 sm:ml-4" weight="bold" />
-      </a>
-    </div>
+    <a
+      id={id}
+      href={DOWNLOAD_PAGE}
+      className="group label-mono inline-flex h-14 w-fit items-center gap-3 bg-foreground px-6 font-semibold text-background transition-opacity hover:opacity-90"
+    >
+      <DownloadSimple className="size-5" weight="bold" />
+      Download now
+      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" weight="bold" />
+    </a>
   )
 }
 
@@ -191,12 +130,12 @@ function Hero() {
     <section id="top" className="mx-auto max-w-[1440px] border-x">
       <div className="label-mono flex h-12 items-center justify-between gap-4 border-b px-4 text-muted-foreground md:px-10">
         <span>01 / Nugget</span>
-        <span className="hidden sm:inline">Desktop app · Windows &amp; Linux</span>
+        <span className="hidden sm:inline">Desktop app · Windows &amp; Linux · macOS soon</span>
       </div>
 
-      <motion.div ref={textRef} style={{ y: textY, opacity: textOpacity }} className="grid gap-10 px-4 pb-12 pt-12 md:px-10 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+      <motion.div ref={textRef} style={{ y: textY, opacity: textOpacity }} className="grid gap-12 px-4 pb-16 pt-16 md:px-10 md:pb-20 md:pt-28 lg:gap-16 lg:grid-cols-[1.15fr_1fr] lg:items-end">
         <div>
-          <div className="rise mb-6 flex flex-wrap gap-1.5">
+          <div className="rise mb-8 flex flex-wrap gap-2">
             <span className="tag border-acc-amber/50 text-acc-amber">For TikTok LIVE</span>
             <span className="tag text-muted-foreground">OBS overlays</span>
             <span className="tag text-muted-foreground">Runs on your PC</span>
@@ -206,19 +145,19 @@ function Hero() {
             now
             delay={0.1}
             parts={[['Your live,'], ['on autopilot.', 'block text-acc-amber']]}
-            className="font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[0.92] tracking-tight"
+            className="font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[1] tracking-tight"
           />
         </div>
-        <div className="rise flex flex-col gap-8 [animation-delay:350ms]">
+        <div className="rise flex flex-col gap-10 [animation-delay:350ms]">
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
             Nugget connects to your TikTok LIVE and turns likes, gifts, follows and chat into on-stream moments: alerts,
             leaderboards, goals, song requests and a talking avatar, all as OBS browser sources.
           </p>
-          <DownloadButtons id="download" />
+          <DownloadCta id="download" />
         </div>
       </motion.div>
 
-      <div ref={figRef} className="px-4 pb-4 [perspective:1400px] md:px-10 md:pb-10">
+      <div ref={figRef} className="px-4 pb-6 [perspective:1400px] md:px-10 md:pb-14">
         <motion.div
           style={{ rotateX, scale, y: figY, transformOrigin: '50% 0%' }}
           initial={{ opacity: 0 }}
@@ -254,9 +193,9 @@ function Hero() {
 }
 
 const FACTS = [
-  { value: 13, label: 'Pages of tools' },
-  { value: 10, label: 'OBS overlays' },
-  { value: 0, label: 'Cloud accounts needed' },
+  { value: 17, label: 'Pages of tools' },
+  { value: 12, label: 'OBS overlays' },
+  { value: 11, label: 'Chat overlay themes' },
   { value: 2, label: 'Platforms: Win + Linux' },
 ]
 
@@ -264,7 +203,7 @@ function Facts() {
   return (
     <section className="mx-auto grid max-w-[1440px] grid-cols-2 border-x border-t md:grid-cols-4" aria-label="At a glance">
       {FACTS.map((f, i) => (
-        <Appear key={f.label} delay={i * 0.08} className={clsx('flex flex-col gap-2 border-b px-4 py-6 md:px-10 md:py-8', i % 2 === 0 && 'border-r', i === 1 && 'md:border-r', i === 2 && 'md:border-r')}>
+        <Appear key={f.label} delay={i * 0.08} className={clsx('flex flex-col gap-3 border-b px-4 py-8 md:px-10 md:py-12', i % 2 === 0 && 'border-r', i === 1 && 'md:border-r', i === 2 && 'md:border-r')}>
           <CountUp to={f.value} className="font-display text-4xl font-bold leading-none tabular-nums md:text-5xl" />
           <span className="label-mono text-muted-foreground">{f.label}</span>
         </Appear>
@@ -281,6 +220,7 @@ interface Feature {
   b: string
   body: string
   tags: string[]
+  pro?: boolean
 }
 
 const FEATURES: Feature[] = [
@@ -299,8 +239,26 @@ const FEATURES: Feature[] = [
     kind: 'Automation',
     a: 'Smart',
     b: 'Interactions',
-    body: 'Pick a trigger (a gift, a follow, a donation or a likes goal), then what happens: an alert, a sound, an OBS scene switch or a keystroke.',
-    tags: ['Alerts', 'OBS scenes', 'Keystrokes'],
+    body: 'Pick a trigger (a gift, a follow, a donation, a likes goal or a chat command like !wow), then what happens: an alert, a sound, an OBS scene or a keystroke.',
+    tags: ['Chat commands', 'OBS scenes', 'Keystrokes'],
+  },
+  {
+    accent: 'crimson',
+    icon: Stack,
+    kind: 'Automation',
+    a: 'Game',
+    b: 'Presets',
+    body: 'A set of interactions for each game. Switch presets when you switch games, and only the selected one fires.',
+    tags: ['Per game', 'One-click switch'],
+  },
+  {
+    accent: 'coral',
+    icon: Waveform,
+    kind: 'Automation',
+    a: 'Sound',
+    b: 'board',
+    body: 'A library of short sounds with their own keyboard shortcuts. Upload your own or save them from MyInstants, and let interactions play them too.',
+    tags: ['Shortcuts', 'MyInstants', 'Queue modes'],
   },
   {
     accent: 'violet',
@@ -308,7 +266,7 @@ const FEATURES: Feature[] = [
     kind: 'Overlay',
     a: 'Song',
     b: 'Requests',
-    body: 'Viewers request songs from chat. Nugget plays them, shows what is on, and keeps your blacklist and playlists in check.',
+    body: 'Viewers request songs from chat. Nugget plays them from the app, shows what is on, and keeps your blacklist and playlists in check.',
     tags: ['YouTube Music', 'Spotify import', 'Lyrics'],
   },
   {
@@ -317,8 +275,17 @@ const FEATURES: Feature[] = [
     kind: 'Overlay',
     a: 'Top',
     b: 'Leaderboards',
-    body: 'Top likers and top gifters ranked live on stream, with an auto-decay so the board rewards whoever is active right now.',
-    tags: ['Likes', 'Diamonds', 'Like goal'],
+    body: 'Top likers and top gifters ranked live, a like goal bar, and a scrolling gift ticker for the bottom of the stream.',
+    tags: ['Likes', 'Diamonds', 'Gift ticker'],
+  },
+  {
+    accent: 'pink',
+    icon: ChatCircleText,
+    kind: 'Overlay',
+    a: 'Chat',
+    b: 'Themes',
+    body: 'Chat on your stream in eleven looks, from clean and square to HUD, comic, arcade and RPG, with names coloured by viewer role.',
+    tags: ['11 themes', 'Role colours'],
   },
   {
     accent: 'pink',
@@ -337,6 +304,7 @@ const FEATURES: Feature[] = [
     b: 'Avatar',
     body: 'A picture that reacts when you talk: bounce, shake, pulse or glow. Nothing is recorded; only your loudness drives it.',
     tags: ['PNG / GIF', 'No webcam'],
+    pro: true,
   },
   {
     accent: 'coral',
@@ -349,6 +317,15 @@ const FEATURES: Feature[] = [
   },
   {
     accent: 'blue',
+    icon: AppWindow,
+    kind: 'Stream',
+    a: 'Live',
+    b: 'Window',
+    body: 'Pop the live numbers, chat and viewer list out into their own small window, and pin it on top of your game.',
+    tags: ['Always on top', 'Chat + viewers'],
+  },
+  {
+    accent: 'blue',
     icon: Flask,
     kind: 'Tools',
     a: 'Test',
@@ -358,14 +335,17 @@ const FEATURES: Feature[] = [
   },
 ]
 
+/** Smaller things that don't need a card. */
+const EXTRAS = ['Gift data browser', 'Encrypted backups', 'Bahasa Indonesia', 'In-app updates', 'Font & colour settings', 'Song lyrics overlay']
+
 function Features() {
   return (
-    <section id="features" className="mx-auto max-w-[1440px] border-x pt-16 md:pt-24">
+    <section id="features" className="mx-auto max-w-[1440px] border-x pt-24 md:pt-36">
       <SectionStrip index="02" label="Features" right="Everything runs locally" />
-      <div className="px-4 py-10 md:px-10 md:py-14">
+      <div className="px-4 py-14 md:px-10 md:py-20">
         <Words
           parts={[['One app for the whole'], ['stream desk.', 'text-acc-blue']]}
-          className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[0.95] tracking-tight"
+          className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.02] tracking-tight"
         />
       </div>
       <motion.div
@@ -376,9 +356,17 @@ function Features() {
         transition={{ staggerChildren: 0.07 }}
       >
         {FEATURES.map((f, i) => (
-          <FeatureCell key={f.b} f={f} n={i + 1} />
+          <FeatureCell key={f.a + f.b} f={f} n={i + 1} />
         ))}
       </motion.div>
+      <div className="flex flex-wrap items-center gap-3 border-b px-4 py-7 md:px-10">
+        <span className="label-mono mr-2 text-foreground">Also in the box</span>
+        {EXTRAS.map((x) => (
+          <span key={x} className="tag text-muted-foreground">
+            {x}
+          </span>
+        ))}
+      </div>
     </section>
   )
 }
@@ -398,11 +386,11 @@ function FeatureCell({ f, n }: { f: Feature; n: number }) {
       variants={{ hidden: { opacity: 0, y: reduce ? 0 : 32 }, shown: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT } } }}
       className="group flex min-w-0 flex-col border-b sm:border-r sm:[&:nth-child(2n)]:border-r-0 xl:[&:nth-child(2n)]:border-r xl:[&:nth-child(4n)]:border-r-0"
     >
-      <div className="flex items-center justify-between px-5 py-4">
+      <div className="flex items-center justify-between px-6 py-5">
         <NumBadge n={String(n).padStart(2, '0')} accent={f.accent} />
         <span className="label-mono text-muted-foreground">{f.kind}</span>
       </div>
-      <div className={clsx('relative flex h-28 items-end overflow-hidden border-y px-5 pb-3', a.soft)}>
+      <div className={clsx('relative flex h-32 items-end overflow-hidden border-y px-6 pb-3', a.soft)}>
         <div className="hatch pointer-events-none absolute inset-0 opacity-60" />
         <motion.div className="absolute -right-3 -top-3" style={{ y: iconY, rotate: iconRotate }}>
           <Icon
@@ -411,13 +399,16 @@ function FeatureCell({ f, n }: { f: Feature; n: number }) {
           />
         </motion.div>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="font-display text-2xl font-bold leading-none tracking-tight">
-          {f.a}
-          <span className={a.text}>{` ${f.b}`}</span>
+      <div className="flex flex-1 flex-col gap-4 p-6 md:p-7">
+        <h3 className="flex items-center gap-2 font-display text-2xl font-bold leading-none tracking-tight">
+          <span>
+            {f.a}
+            <span className={a.text}>{f.b === 'board' ? f.b : ` ${f.b}`}</span>
+          </span>
+          {f.pro && <ProBadge />}
         </h3>
-        <p className="text-[15px] leading-snug text-muted-foreground">{f.body}</p>
-        <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{f.body}</p>
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
           {f.tags.map((t) => (
             <span key={t} className={clsx('tag', a.border, a.text)}>
               {t}
@@ -429,21 +420,13 @@ function FeatureCell({ f, n }: { f: Feature; n: number }) {
   )
 }
 
-const SCREENS: { id: string; label: string; src: string; accent: Accent; title: string; body: string }[] = [
-  { id: 'gifts', label: 'Gift alerts', src: gifts, accent: 'pink', title: 'Gift alerts that match your stream', body: 'Combos count up in one alert instead of flooding the screen. Choose a style, font and colours, and see the result as you change it.' },
-  { id: 'songs', label: 'Song requests', src: songs, accent: 'violet', title: 'Chat picks the music', body: 'Requests come in from chat and play inside Nugget or straight in OBS, with a now-playing card your viewers can see.' },
-  { id: 'gifters', label: 'Gift leaderboard', src: giftBoard, accent: 'amber', title: 'Credit your top gifters', body: 'A ranked board of diamonds sent, with a bar showing the gap to first place. Reset it whenever a new round starts.' },
-  { id: 'likes', label: 'Like leaderboard', src: likeBoard, accent: 'crimson', title: 'Make every tap count', body: 'Top likers on screen, with an optional auto-decay so the board favours whoever is tapping right now.' },
-  { id: 'chat', label: 'Chat overlay', src: chat, accent: 'blue', title: 'Chat, on your stream', body: 'Messages appear at the bottom and fade out. Stacked or compact, square or rounded: whatever fits your layout.' },
-  { id: 'mic', label: 'Mic avatar', src: mic, accent: 'green', title: 'An avatar that talks with you', body: 'Upload a quiet and a talking picture, choose the motion, and Nugget animates it from your mic level.' },
-]
-
-/** How much page scroll each screen gets while the tour is pinned, in viewport heights. */
-const TOUR_STEP_VH = 70
+/** How much page scroll each demo gets while the tour is pinned, in viewport heights. */
+const TOUR_STEP_VH = 90
 
 /**
- * On desktop the tour pins to the viewport and scrolling walks through the screens (tabs jump to that
- * scroll position). On smaller screens it's a plain tab strip.
+ * Short animated walk-throughs of single features, each a cropped piece of the app with a cursor using it. On desktop
+ * the tour pins to the viewport and scrolling walks through them (tabs jump to that scroll position); on smaller
+ * screens it's a plain tab strip.
  */
 function Tour() {
   const [active, setActive] = useState(0)
@@ -451,38 +434,33 @@ function Tour() {
   const outer = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: outer, offset: ['start start', 'end end'] })
 
-  // Warm the cache so each wipe shows a loaded screenshot, not an empty frame.
-  useEffect(() => {
-    for (const x of SCREENS) new Image().src = x.src
-  }, [])
-
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     if (!pinned) return
-    const i = Math.min(SCREENS.length - 1, Math.max(0, Math.floor(p * SCREENS.length)))
+    const i = Math.min(DEMOS.length - 1, Math.max(0, Math.floor(p * DEMOS.length)))
     setActive((cur) => (cur === i ? cur : i))
   })
 
   function choose(i: number) {
     const el = outer.current
     if (!pinned || !el) return setActive(i)
-    // Land in the middle of that screen's stretch of scroll.
+    // Land in the middle of that demo's stretch of scroll.
     const top = el.getBoundingClientRect().top + window.scrollY
     const travel = el.offsetHeight - window.innerHeight
-    scrollToY(top + ((i + 0.5) / SCREENS.length) * travel)
+    scrollToY(top + ((i + 0.5) / DEMOS.length) * travel)
   }
 
-  const s = SCREENS[active]
-  const count = `${String(active + 1).padStart(2, '0')} of ${String(SCREENS.length).padStart(2, '0')}`
+  const s = DEMOS[active]
+  const count = `${String(active + 1).padStart(2, '0')} of ${String(DEMOS.length).padStart(2, '0')}`
 
   return (
-    <section id="tour" className="mx-auto max-w-[1440px] border-x pt-16 md:pt-24">
-      <div ref={outer} style={pinned ? { height: `calc(${SCREENS.length * TOUR_STEP_VH}vh + 100vh)` } : undefined}>
+    <section id="tour" className="mx-auto max-w-[1440px] border-x pt-24 md:pt-36">
+      <div ref={outer} style={pinned ? { height: `calc(${DEMOS.length * TOUR_STEP_VH}vh + 100vh)` } : undefined}>
         <div className={clsx(pinned && 'sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col')}>
           <SectionStrip index="03" label="Tour" right={count} />
           <div className="grid min-h-0 flex-1 lg:grid-cols-[320px_1fr]">
             <LayoutGroup id="tour-tabs">
-              <div className="relative flex overflow-x-auto border-b [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0" role="tablist" aria-label="App screens">
-                {SCREENS.map((x, i) => (
+              <div className="relative grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col lg:border-r" role="tablist" aria-label="Feature walk-throughs">
+                {DEMOS.map((x, i) => (
                   <button
                     key={x.id}
                     role="tab"
@@ -490,7 +468,7 @@ function Tour() {
                     aria-controls="tour-panel"
                     onClick={() => choose(i)}
                     className={clsx(
-                      'label-mono relative flex h-12 shrink-0 items-center gap-3 border-r px-4 text-left transition-colors duration-200 lg:h-14 lg:border-r-0 lg:border-b lg:px-6',
+                      'label-mono relative flex h-12 min-w-0 items-center gap-3 border-b px-4 text-left transition-colors duration-200 max-sm:odd:border-r sm:max-lg:[&:not(:nth-child(3n))]:border-r lg:h-14 lg:px-6',
                       i === active ? 'text-background' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -498,7 +476,7 @@ function Tour() {
                       <motion.span layoutId="tour-active" className="absolute inset-0 bg-foreground" transition={{ type: 'spring', duration: 0.45, bounce: 0.15 }} />
                     )}
                     <span className={clsx('relative size-2 shrink-0', ACCENT[x.accent].bg)} />
-                    <span className="relative whitespace-nowrap">{x.label}</span>
+                    <span className="relative truncate">{x.label}</span>
                     <ArrowRight className={clsx('relative ml-auto hidden size-4 transition-opacity lg:block', i === active ? 'opacity-100' : 'opacity-0')} />
                   </button>
                 ))}
@@ -513,21 +491,22 @@ function Tour() {
                 )}
               </div>
             </LayoutGroup>
-            <div id="tour-panel" role="tabpanel" className="relative grid min-h-0 min-w-0 p-4 md:p-10">
+            <div id="tour-panel" role="tabpanel" aria-label={s.title} className="relative grid min-h-0 min-w-0 p-4 md:p-10">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={s.id}
-                  className={clsx('min-w-0 [grid-area:1/1]', ACCENT[s.accent].text)}
+                  className="min-w-0 [grid-area:1/1]"
                   initial={{ opacity: 0, y: 28, clipPath: 'inset(0% 0% 100% 0%)' }}
                   animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.7, ease: EASE_OUT } }}
                   exit={{ opacity: 0, y: -16, transition: { duration: 0.35, ease: EASE_OUT } }}
                 >
-                  <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
-                    <h3 className="font-display text-3xl font-bold leading-none tracking-tight md:text-4xl">{s.title}</h3>
-                    <p className="max-w-md text-[15px] leading-snug text-muted-foreground">{s.body}</p>
+                  <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-12">
+                    <h3 className={clsx('font-display text-3xl font-bold leading-none tracking-tight md:text-4xl', ACCENT[s.accent].text)}>{s.title}</h3>
+                    <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground">{s.body}</p>
                   </div>
-                  <div style={pinned ? { maxWidth: 'calc((100vh - 17rem) * 1.6)' } : undefined}>
-                    <Figure src={s.src} caption={`${String(active + 1).padStart(2, '0')} / ${s.label}`} />
+                  {/* Height left for the board once the strip, heading and step captions are counted, times its 16:10 shape. */}
+                  <div className="mx-auto" style={pinned ? { maxWidth: 'calc((100vh - 21.5rem) * 1.6)' } : undefined}>
+                    <s.Demo />
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -539,50 +518,144 @@ function Tour() {
   )
 }
 
-const STEPS: { accent: Accent; icon: Icon; title: string; body: string }[] = [
-  { accent: 'amber', icon: DownloadSimple, title: 'Install Nugget', body: 'Download the installer for Windows, or the AppImage for Linux. Updates arrive inside the app.' },
-  { accent: 'crimson', icon: Broadcast, title: 'Connect your live', body: 'Type your TikTok username and press Connect. Nugget starts listening as soon as you go live.' },
-  { accent: 'blue', icon: SquaresFour, title: 'Add it to OBS', body: 'Copy an overlay link and paste it as a Browser Source. Backgrounds are transparent, sized 1920×1080.' },
+interface Plan {
+  id: string
+  name: string
+  term: string
+  accent: Accent
+  /** Price in rupiah; 0 for free. Coins are the in-app currency, 1 coin = Rp1.000. */
+  idr: number
+  coins?: number
+  per?: string
+  note: string
+  items: string[]
+  featured?: boolean
+}
+
+const PRO_ITEMS = ['Everything in Free', 'Unlimited presets', 'Unlimited interactions', 'Mic Avatar overlay', 'Hide “Powered by Nugget”']
+
+const PLANS: Plan[] = [
+  {
+    id: 'free',
+    name: 'Free',
+    term: 'Forever',
+    accent: 'green',
+    idr: 0,
+    note: 'Everything you need to start. No account needed.',
+    items: ['Every tracker, leaderboard and integration', '2 interaction presets', '5 interactions per preset', 'Soundboard, song requests and chat TTS', '“Powered by Nugget” on overlays'],
+  },
+  {
+    id: 'pro-month',
+    name: 'Pro',
+    term: '1 month',
+    accent: 'amber',
+    idr: 49_000,
+    coins: 49,
+    per: '/ month',
+    note: 'Try every Pro feature for a month.',
+    items: PRO_ITEMS,
+  },
+  {
+    id: 'pro-year',
+    name: 'Pro',
+    term: '1 year',
+    accent: 'amber',
+    idr: 499_000,
+    coins: 499,
+    per: '/ year',
+    note: `Rp${(49_000 * 12 - 499_000).toLocaleString('id-ID')} less than paying monthly.`,
+    items: PRO_ITEMS,
+    featured: true,
+  },
 ]
 
-function Setup() {
-  const listRef = useRef<HTMLOListElement>(null)
-  // A crimson line is drawn along the top of the steps as you scroll through them.
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 0.85', 'end 0.55'] })
+const rupiah = (n: number) => `Rp${n.toLocaleString('id-ID')}`
+
+function Plans() {
   return (
-    <section id="setup" className="mx-auto max-w-[1440px] border-x pt-16 md:pt-24">
-      <SectionStrip index="04" label="Setup" right="About two minutes" />
-      <div className="px-4 py-10 md:px-10 md:py-14">
+    <section id="pricing" className="mx-auto max-w-[1440px] border-x pt-8 md:pt-0">
+      <SectionStrip index="04" label="Pricing" right="Pay in rupiah or coins" />
+      <div className="px-4 py-14 md:px-10 md:py-20">
         <Words
-          parts={[['Three steps to'], ['going live.', 'text-acc-crimson']]}
-          className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[0.95] tracking-tight"
+          parts={[['Free to start.'], ['Pro when you grow.', 'text-acc-amber']]}
+          className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.02] tracking-tight"
         />
       </div>
-      <ol ref={listRef} className="relative grid border-t md:grid-cols-3">
-        <motion.span aria-hidden className="absolute inset-x-0 -top-px h-0.5 origin-left bg-acc-crimson" style={{ scaleX: scrollYProgress }} />
-        {STEPS.map((st, i) => {
-          const Icon = st.icon
-          return (
-            <li key={st.title} className="border-b md:border-r md:last:border-r-0">
-              <Appear delay={i * 0.12} className="flex h-full flex-col gap-5 p-5 md:p-8">
-                <div className="flex items-center justify-between">
-                  <NumBadge n={`0${i + 1}`} accent={st.accent} />
-                  <Icon className={clsx('size-7', ACCENT[st.accent].text)} weight="light" />
-                </div>
-                <h3 className="font-display text-2xl font-bold leading-none tracking-tight">{st.title}</h3>
-                <p className="text-[15px] leading-snug text-muted-foreground">{st.body}</p>
-              </Appear>
-            </li>
-          )
-        })}
-      </ol>
-      <div className="border-b px-4 py-5 md:px-10">
-        <p className="label-mono flex flex-wrap items-center gap-2 text-muted-foreground">
-          <span className="text-foreground">Example overlay link</span>
-          <code className="border bg-sidebar px-2 py-1 font-mono text-[12px] normal-case tracking-normal text-foreground">http://127.0.0.1:3939/overlay/gifts</code>
-        </p>
+      <div className="grid border-t lg:grid-cols-3">
+        {PLANS.map((p, i) => (
+          <Appear
+            key={p.id}
+            delay={i * 0.1}
+            className={clsx('relative flex flex-col gap-8 border-b p-6 md:p-10 lg:border-r lg:last:border-r-0', p.featured && 'bg-acc-amber/[0.06]')}
+          >
+            {p.featured && <span aria-hidden className="absolute inset-x-0 -top-px h-0.5 bg-acc-amber" />}
+            <div className="flex items-center justify-between gap-3">
+              <NumBadge n={`0${i + 1}`} accent={p.accent} />
+              {p.featured ? (
+                <span className="label-mono border border-acc-amber/50 bg-acc-amber/10 px-2 py-1 text-[10px] leading-none text-acc-amber">Best value</span>
+              ) : (
+                p.idr > 0 && <ProBadge />
+              )}
+            </div>
+            <div className="flex flex-col gap-3">
+              <h3 className="flex items-baseline gap-3 font-display text-4xl font-bold leading-none tracking-tight">
+                <span className={ACCENT[p.accent].text}>{p.name}</span>
+                <span className="label-mono text-muted-foreground">{p.term}</span>
+              </h3>
+              <p className="text-[15px] leading-relaxed text-muted-foreground">{p.note}</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="flex items-baseline gap-2">
+                <span className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums">{p.idr ? rupiah(p.idr) : 'Rp0'}</span>
+                {p.per && <span className="label-mono text-muted-foreground">{p.per}</span>}
+              </p>
+              <p className="label-mono text-muted-foreground">{p.coins ? `or ${p.coins} coins` : 'No card, no account'}</p>
+            </div>
+            <PlanAction plan={p} />
+            <ul className="flex flex-col border-t">
+              {p.items.map((x) => (
+                <li key={x} className="flex items-center gap-3 border-b py-4 text-[15px]">
+                  <Check className={clsx('size-4 shrink-0', ACCENT[p.accent].text)} weight="bold" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </Appear>
+        ))}
       </div>
     </section>
+  )
+}
+
+function PlanAction({ plan }: { plan: Plan }) {
+  const base = 'label-mono flex h-12 items-center justify-center gap-2 font-semibold transition-[opacity,background-color]'
+  if (plan.idr === 0) {
+    return RELEASED ? (
+      <a href={DOWNLOAD_PAGE} className={clsx(base, 'border hover:bg-foreground/[0.06]')}>
+        <DownloadSimple className="size-4" weight="bold" />
+        Download free
+      </a>
+    ) : (
+      <span className={clsx(base, 'border border-dashed text-muted-foreground')}>Coming soon</span>
+    )
+  }
+  return (
+    <a
+      href={DASHBOARD_URL}
+      className={clsx(base, plan.featured ? 'bg-acc-amber text-black hover:opacity-90' : 'bg-foreground text-background hover:opacity-90')}
+    >
+      Get Pro · {plan.term}
+      <ArrowRight className="size-4" weight="bold" />
+    </a>
+  )
+}
+
+function ProBadge() {
+  return (
+    <span className="label-mono inline-flex items-center gap-1 border border-acc-amber/50 bg-acc-amber/10 px-1.5 py-1 text-[9px] leading-none tracking-wider text-acc-amber">
+      <Crown className="size-2.5" weight="fill" />
+      Pro
+    </span>
   )
 }
 
@@ -595,35 +668,22 @@ function Closing() {
   const clipPath = useTransform(side, (v) => `inset(0% ${v}% 0% ${v}%)`)
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 1.25, 1])
   return (
-    <section className="mx-auto max-w-[1440px] border-x pt-16 md:pt-24">
-      <SectionStrip index="05" label={RELEASED ? 'Download' : 'Coming soon'} right="Made with a nugget" />
+    <section className="mx-auto max-w-[1440px] border-x pt-24 md:pt-36">
+      <SectionStrip index="06" label={RELEASED ? 'Download' : 'Coming soon'} right="Made with a nugget" />
       <motion.div ref={ref} style={{ clipPath }} className="relative overflow-hidden border-b">
         <motion.img src={nuggetBg} alt="" loading="lazy" style={{ scale }} className="block h-56 w-full object-cover sm:h-72 md:h-96" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
       </motion.div>
-      <div className="grid gap-8 px-4 py-12 md:px-10 md:py-16 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="grid gap-10 px-4 py-16 md:px-10 md:py-24 lg:grid-cols-[1fr_auto] lg:items-end">
         <Words
-          parts={RELEASED ? [['Ready when'], ['you are.', 'text-acc-amber']] : [['Almost'], ['out of the oven.', 'text-acc-amber']]}
-          className="font-display text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[0.95] tracking-tight"
+          parts={[['Start your stream'], ['today.', 'text-acc-amber']]}
+          className="font-display text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-tight"
         />
         <Appear delay={0.3}>
-          <DownloadButtons />
+          <DownloadCta />
         </Appear>
       </div>
     </section>
   )
 }
 
-function Footer() {
-  return (
-    <footer className="mx-auto max-w-[1440px] border-x border-t">
-      <div className="label-mono flex flex-col gap-4 px-4 py-6 text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-10">
-        <span className="flex items-center gap-2.5">
-          <span className={clsx('size-2', RELEASED ? 'bg-acc-green' : 'bg-acc-amber')} />
-          {RELEASED ? `Nugget v${DOWNLOADS.windows.version}` : 'Nugget · Coming soon'}
-        </span>
-        <span className="normal-case tracking-normal text-[12px]">Not affiliated with TikTok or OBS Project.</span>
-      </div>
-    </footer>
-  )
-}

@@ -65,7 +65,7 @@
     text-transform: uppercase;
   }
   .tag {
-    @apply inline-flex items-center border px-2 py-1 leading-none;
+    @apply inline-flex items-center border px-2.5 py-1.5 leading-none;
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.16em;
@@ -74,19 +74,6 @@
   .hatch {
     background-image: repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 9px);
   }
-}
-
-/* Faint blueprint grid behind the page, as in the app. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
 }
 
 /* Entrance: content rises in once. Skipped entirely for reduced motion. */
