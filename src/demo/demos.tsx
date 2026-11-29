@@ -22,6 +22,7 @@ import {
 } from '@phosphor-icons/react'
 import { ACCENT, type Accent } from '../config'
 import { NumBadge } from '../ui'
+import { useLang, useT, type Text, type Tr } from '../i18n'
 import { Bars, Cursor, Key, Label, Panel, Stage, Switch, Typed, at, script, useScript } from './kit'
 
 const pop = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: 0.3, ease: [0.23, 1, 0.32, 1] } } as const
@@ -43,14 +44,19 @@ const CMD_STEPS = script([
   { d: 2800, phase: 3 },
 ])
 
-const TRIGGERS: [string, Icon][] = [
-  ['Gift', Gift],
-  ['Follow', UserPlus],
-  ['Donate', Crown],
-  ['Likes', Heart],
-  ['Chat', ChatCircle],
+const TRIGGERS: [id: string, label: Text, Icon][] = [
+  ['gift', 'Gift', Gift],
+  ['follow', 'Follow', UserPlus],
+  ['donate', { en: 'Donate', id: 'Donasi' }, Crown],
+  ['likes', { en: 'Likes', id: 'Like' }, Heart],
+  ['chat', 'Chat', ChatCircle],
 ]
-const MENU = ['Show alert', 'Play sound', 'OBS scene', 'Keystroke', 'Soundboard']
+const MENU: Tr<string[]> = {
+  en: ['Show alert', 'Play sound', 'OBS scene', 'Keystroke', 'Soundboard'],
+  id: ['Tampilkan alert', 'Putar suara', 'Scene OBS', 'Tombol keyboard', 'Soundboard'],
+}
+const SOUNDBOARD_ITEM = 4
+const LIVE_CHAT: Tr = { en: 'Live chat', id: 'Chat live' }
 const CHAT_SEED = [
   { n: 'sari', c: '#ef4444', t: 'hiii kak' },
   { n: 'dimas', c: '#22c3e6', t: 'gg that round' },
@@ -58,6 +64,7 @@ const CHAT_SEED = [
 ]
 
 export function CommandDemo() {
+  const t = useT()
   const { ref, i, step, loop, reduce } = useScript(CMD_STEPS)
   const chat = i >= 2
   const menu = i === 6 || i === 7
@@ -65,7 +72,11 @@ export function CommandDemo() {
   const msg = i >= 10
   const fired = i >= 11
   return (
-    <Stage ref={ref} caption="Interactions · new rule" accent="blue" phase={step.phase} phases={['Pick Chat as trigger', 'Type the command', 'Add an action', 'A viewer types it']}>
+    <Stage ref={ref} caption={t({ en: 'Interactions · new rule', id: 'Interaksi · aturan baru' })}
+      accent="blue"
+      phase={step.phase}
+      phases={t({ en: ['Pick Chat as trigger', 'Type the command', 'Add an action', 'A viewer types it'], id: ['Pilih pemicu Chat', 'Ketik perintahnya', 'Tambah aksi', 'Penonton mengetiknya'] })}
+    >
       <Panel
         x={28}
         y={28}
@@ -73,14 +84,14 @@ export function CommandDemo() {
         h={312}
         num="01"
         accent="blue"
-        title="Wow sound"
+        title={t({ en: 'Wow sound', id: 'Suara wow' })}
         className={clsx('transition-colors duration-300', fired && 'border-acc-blue')}
         right={
           <span className="flex items-center gap-2">
             <AnimatePresence>
               {fired && (
                 <motion.span {...pop} className="tag border-acc-blue/60 bg-acc-blue/15 text-acc-blue">
-                  Fired
+                  {t({ en: 'Fired', id: 'Terpicu' })}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -89,13 +100,13 @@ export function CommandDemo() {
         }
       />
       <Label x={44} y={80}>
-        Trigger
+        {t({ en: 'Trigger', id: 'Pemicu' })}
       </Label>
-      {TRIGGERS.map(([name, I], k) => {
-        const on = chat ? name === 'Chat' : name === 'Gift'
+      {TRIGGERS.map(([id, name, I], k) => {
+        const on = chat ? id === 'chat' : id === 'gift'
         return (
           <span
-            key={name}
+            key={id}
             className={clsx(
               'label-mono absolute flex items-center justify-center gap-1 border text-[9px] transition-colors duration-200',
               on ? 'border-acc-blue bg-acc-blue text-white' : 'text-muted-foreground',
@@ -103,45 +114,45 @@ export function CommandDemo() {
             style={at(44 + k * 68, 96, 64, 28)}
           >
             <I className="size-3" weight={on ? 'fill' : 'regular'} />
-            {name}
+            {t(name)}
           </span>
         )
       })}
       <Label x={44} y={136}>
-        {chat ? 'Command' : 'Gift'}
+        {chat ? t({ en: 'Command', id: 'Perintah' }) : 'Gift'}
       </Label>
       <div className={clsx('absolute flex items-center border px-3 font-mono text-[13px] transition-colors', chat && i >= 3 && i < 6 && 'border-acc-blue')} style={at(44, 152, 340, 32)}>
         {chat ? (
           <span key={loop} className="text-acc-blue">
             <Typed text="!wow" go={i >= 4} reduce={reduce} />
-            {i < 4 && <span className="text-muted-foreground">!command</span>}
+            {i < 4 && <span className="text-muted-foreground">{t({ en: '!command', id: '!perintah' })}</span>}
           </span>
         ) : (
           <span className="flex w-full items-center justify-between text-muted-foreground">
-            Any gift · from 1 coin <CaretDown className="size-3.5" />
+            {t({ en: 'Any gift · from 1 coin', id: 'Gift apa saja · mulai 1 koin' })} <CaretDown className="size-3.5" />
           </span>
         )}
       </div>
       <Label x={44} y={196}>
-        Actions
+        {t({ en: 'Actions', id: 'Aksi' })}
       </Label>
       <div className="absolute" style={at(44, 212, 340, 36)}>
         <AnimatePresence mode="wait" initial={false}>
           {action ? (
             <motion.div key="a" {...pop} className="flex h-full items-center gap-2 border border-acc-coral/50 bg-acc-coral/10 px-3 text-[12px]">
               <Waveform className="size-4 text-acc-coral" weight="bold" />
-              Play soundboard
+              {t({ en: 'Play soundboard', id: 'Putar soundboard' })}
               <span className="tag ml-auto border-acc-coral/50 text-acc-coral">Vine boom</span>
             </motion.div>
           ) : (
             <motion.div key="e" {...pop} className="flex h-full items-center justify-center border border-dashed text-[11px] text-muted-foreground">
-              No actions yet
+              {t({ en: 'No actions yet', id: 'Belum ada aksi' })}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
       <span className={clsx('label-mono absolute flex items-center justify-center gap-1.5 border text-[9px] transition-colors', menu && 'bg-foreground/[0.08]')} style={at(44, 260, 132, 30)}>
-        <Plus className="size-3" weight="bold" /> Add action
+        <Plus className="size-3" weight="bold" /> {t({ en: 'Add action', id: 'Tambah aksi' })}
       </span>
       <AnimatePresence>
         {menu && (
@@ -153,8 +164,8 @@ export function CommandDemo() {
             exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
             transition={{ duration: 0.18 }}
           >
-            {MENU.map((m) => (
-              <div key={m} className={clsx('flex h-7 items-center px-2.5 text-[12px] transition-colors', m === 'Soundboard' && i === 7 ? 'bg-acc-blue text-white' : '')}>
+            {t(MENU).map((m, k) => (
+              <div key={k} className={clsx('flex h-7 items-center px-2.5 text-[12px] transition-colors', k === SOUNDBOARD_ITEM && i === 7 ? 'bg-acc-blue text-white' : '')}>
                 {m}
               </div>
             ))}
@@ -162,7 +173,7 @@ export function CommandDemo() {
         )}
       </AnimatePresence>
 
-      <Panel x={420} y={28} w={192} h={312} title="Live chat" right={<span className="size-2 animate-pulse bg-acc-crimson" />}>
+      <Panel x={420} y={28} w={192} h={312} title={t(LIVE_CHAT)} right={<span className="size-2 animate-pulse bg-acc-crimson" />}>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3 text-[12px]">
           {CHAT_SEED.map((m) => (
             <motion.p layout key={m.n} className="leading-snug">
@@ -185,7 +196,7 @@ export function CommandDemo() {
         {fired && (
           <motion.div {...pop} className="absolute flex items-center gap-2.5 border border-acc-coral/60 bg-background px-3 text-[12px]" style={at(420, 352, 192, 36)}>
             <Bars className="text-acc-coral" />
-            <span className="label-mono text-[9px] text-muted-foreground">Playing</span>
+            <span className="label-mono text-[9px] text-muted-foreground">{t({ en: 'Playing', id: 'Diputar' })}</span>
             <span className="truncate">Vine boom</span>
           </motion.div>
         )}
@@ -223,6 +234,7 @@ const PADS: { name: string; keys: string[] }[] = [
 const NEW_KEYS = ['Ctrl', '⇧', '1']
 
 export function SoundboardDemo() {
+  const t = useT()
   const { ref, i, step, reduce } = useScript(SB_STEPS)
   const editing = i >= 2
   const recording = i >= 4 && i < 9
@@ -230,8 +242,12 @@ export function SoundboardDemo() {
   const saved = i >= 9
   const playing = i >= 11
   return (
-    <Stage ref={ref} caption="Soundboard" accent="coral" phase={step.phase} phases={['Pick a sound', 'Record a shortcut', 'Press it mid-game']}>
-      <Panel x={28} y={28} w={372} h={300} num="01" accent="coral" title="Default" right={<span className="label-mono text-[9px] text-muted-foreground">6 sounds</span>} />
+    <Stage ref={ref} caption="Soundboard"
+      accent="coral"
+      phase={step.phase}
+      phases={t({ en: ['Pick a sound', 'Record a shortcut', 'Press it mid-game'], id: ['Pilih suara', 'Rekam shortcut', 'Tekan saat main'] })}
+    >
+      <Panel x={28} y={28} w={372} h={300} num="01" accent="coral" title="Default" right={<span className="label-mono text-[9px] text-muted-foreground">{t({ en: '6 sounds', id: '6 suara' })}</span>} />
       {PADS.map((p, k) => {
         const x = 44 + (k % 3) * 120
         const y = 80 + Math.floor(k / 3) * 94
@@ -260,7 +276,7 @@ export function SoundboardDemo() {
             </span>
             <span className="relative flex items-center justify-between">
               <span className="flex gap-0.5">
-                {keys.length ? keys.map((kk) => <Key key={kk}>{kk}</Key>) : <span className="font-mono text-[9px] text-muted-foreground">No shortcut</span>}
+                {keys.length ? keys.map((kk) => <Key key={kk}>{kk}</Key>) : <span className="font-mono text-[9px] text-muted-foreground">{t({ en: 'No shortcut', id: 'Belum diatur' })}</span>}
               </span>
               {first && playing ? <Bars className="text-acc-coral" /> : <Play className="size-3 text-muted-foreground" weight="fill" />}
             </span>
@@ -268,15 +284,15 @@ export function SoundboardDemo() {
         )
       })}
       <span className="label-mono absolute flex items-center justify-center gap-1.5 border text-[9px]" style={at(44, 276, 120, 30)}>
-        <Plus className="size-3" weight="bold" /> Add sound
+        <Plus className="size-3" weight="bold" /> {t({ en: 'Add sound', id: 'Tambah suara' })}
       </span>
       <span className="label-mono absolute flex items-center justify-center gap-1.5 border text-[9px] text-muted-foreground" style={at(172, 276, 156, 30)}>
-        Browse MyInstants
+        {t({ en: 'Browse MyInstants', id: 'Cari di MyInstants' })}
       </span>
 
-      <Panel x={416} y={28} w={196} h={300} title="Edit sound" className={clsx('transition-opacity duration-300', !editing && 'opacity-40')}>
+      <Panel x={416} y={28} w={196} h={300} title={t({ en: 'Edit sound', id: 'Edit suara' })} className={clsx('transition-opacity duration-300', !editing && 'opacity-40')}>
         <Label x={15} y={52}>
-          Name
+          {t({ en: 'Name', id: 'Nama' })}
         </Label>
         <div className="absolute flex items-center border px-2.5 text-[12px]" style={at(15, 68, 164, 28)}>
           {editing ? 'Airhorn' : ''}
@@ -303,14 +319,14 @@ export function SoundboardDemo() {
               </motion.span>
             ))
           ) : (
-            <span className="font-mono text-[10px] text-muted-foreground">{recording ? 'Press keys…' : 'None'}</span>
+            <span className="font-mono text-[10px] text-muted-foreground">{recording ? t({ en: 'Press keys…', id: 'Tekan tombol…' }) : t({ en: 'None', id: 'Kosong' })}</span>
           )}
         </div>
         <span
           className={clsx('label-mono absolute flex items-center justify-center text-[9px] transition-colors', saved ? 'bg-acc-green text-black' : 'bg-foreground text-background')}
           style={at(15, 256, 164, 30)}
         >
-          {saved ? 'Saved' : 'Save'}
+          {saved ? t({ en: 'Saved', id: 'Tersimpan' }) : t({ en: 'Save', id: 'Simpan' })}
         </span>
       </Panel>
 
@@ -321,7 +337,7 @@ export function SoundboardDemo() {
             className="absolute flex items-center justify-center gap-2 border border-acc-coral/60 bg-background px-4 shadow-xl"
             style={at(186, 342, 268, 48)}
           >
-            <span className="label-mono mr-1 text-[9px] text-muted-foreground">In game</span>
+            <span className="label-mono mr-1 text-[9px] text-muted-foreground">{t({ en: 'In game', id: 'Dalam game' })}</span>
             {NEW_KEYS.map((kk, k) => (
               <PressKey key={kk} delay={k * 0.08}>
                 {kk}
@@ -367,36 +383,44 @@ const PR_STEPS = script([
   { d: 2000, at: [520, 340], phase: 2 },
 ])
 
-type RuleRow = { trig: string; accent: Accent; icon: Icon; name: string; does: string }
+type RuleRow = { trig: Text; accent: Accent; icon: Icon; name: Text; does: Text }
+const PLAY_SOUND: Tr = { en: 'Play sound', id: 'Putar suara' }
+const SHOW_ALERT: Tr = { en: 'Show alert', id: 'Tampilkan alert' }
+const OBS_SCENE: Tr = { en: 'OBS scene', id: 'Scene OBS' }
 const PRESETS: Record<'val' | 'mc', { name: string; rules: RuleRow[] }> = {
   val: {
     name: 'Valorant',
     rules: [
-      { trig: 'Rose', accent: 'pink', icon: Gift, name: 'Bonk', does: 'Play sound' },
-      { trig: 'Follow', accent: 'green', icon: UserPlus, name: 'Welcome', does: 'Show alert' },
-      { trig: '!flash', accent: 'blue', icon: ChatCircle, name: 'Flash me', does: 'Press F' },
-      { trig: '1,000 likes', accent: 'crimson', icon: Heart, name: 'Clutch cam', does: 'OBS scene' },
+      { trig: 'Rose', accent: 'pink', icon: Gift, name: 'Bonk', does: PLAY_SOUND },
+      { trig: 'Follow', accent: 'green', icon: UserPlus, name: { en: 'Welcome', id: 'Selamat datang' }, does: SHOW_ALERT },
+      { trig: '!flash', accent: 'blue', icon: ChatCircle, name: 'Flash me', does: { en: 'Press F', id: 'Tekan F' } },
+      { trig: { en: '1,000 likes', id: '1.000 like' }, accent: 'crimson', icon: Heart, name: 'Clutch cam', does: OBS_SCENE },
     ],
   },
   mc: {
     name: 'Minecraft',
     rules: [
-      { trig: 'Creeper', accent: 'pink', icon: Gift, name: 'Spawn TNT', does: 'Keystroke' },
-      { trig: '!jump', accent: 'blue', icon: ChatCircle, name: 'Jump', does: 'Press Space' },
-      { trig: 'Lion', accent: 'pink', icon: Gift, name: 'Boss fight', does: 'OBS scene' },
-      { trig: 'Follow', accent: 'green', icon: UserPlus, name: 'New villager', does: 'Show alert' },
+      { trig: 'Creeper', accent: 'pink', icon: Gift, name: 'Spawn TNT', does: { en: 'Keystroke', id: 'Tombol keyboard' } },
+      { trig: '!jump', accent: 'blue', icon: ChatCircle, name: { en: 'Jump', id: 'Lompat' }, does: { en: 'Press Space', id: 'Tekan Space' } },
+      { trig: 'Lion', accent: 'pink', icon: Gift, name: 'Boss fight', does: OBS_SCENE },
+      { trig: 'Follow', accent: 'green', icon: UserPlus, name: { en: 'New villager', id: 'Villager baru' }, does: SHOW_ALERT },
     ],
   },
 }
 
 export function PresetsDemo() {
+  const t = useT()
   const { ref, i, step, reduce } = useScript(PR_STEPS)
   const key: 'val' | 'mc' = i >= 4 && i < 10 ? 'mc' : 'val'
   const open = i === 2 || i === 3 || i === 8 || i === 9
   const hover = i === 3 ? 'mc' : i === 9 ? 'val' : null
   const p = PRESETS[key]
   return (
-    <Stage ref={ref} caption="Interactions · presets" accent="crimson" phase={step.phase} phases={['Open presets', 'Pick the game', 'Only that set fires']}>
+    <Stage ref={ref} caption={t({ en: 'Interactions · presets', id: 'Interaksi · preset' })}
+      accent="crimson"
+      phase={step.phase}
+      phases={t({ en: ['Open presets', 'Pick the game', 'Only that set fires'], id: ['Buka preset', 'Pilih game', 'Hanya itu yang aktif'] })}
+    >
       <div className="absolute flex items-center border bg-background px-4" style={at(28, 28, 584, 60)}>
         <Stack className="size-5 text-muted-foreground" />
         <span className="label-mono ml-2 text-[9px] text-muted-foreground">Preset</span>
@@ -416,7 +440,7 @@ export function PresetsDemo() {
         <span className="size-1.5 animate-pulse rounded-full bg-acc-green" /> Live
       </span>
       <span className="label-mono absolute flex items-center justify-center gap-1.5 border text-[9px]" style={at(468, 42, 128, 32)}>
-        <Plus className="size-3" weight="bold" /> New preset
+        <Plus className="size-3" weight="bold" /> {t({ en: 'New preset', id: 'Preset baru' })}
       </span>
       <AnimatePresence>
         {open && (
@@ -453,14 +477,16 @@ export function PresetsDemo() {
         )}
       </AnimatePresence>
 
-      <Panel x={28} y={104} w={584} h={268} num="02" accent="crimson" title="Interactions" right={<span className="label-mono text-[9px] text-muted-foreground">{p.name} · 4 of 4 on</span>}>
+      <Panel x={28} y={104} w={584} h={268} num="02" accent="crimson" title={t({ en: 'Interactions', id: 'Interaksi' })}
+        right={<span className="label-mono text-[9px] text-muted-foreground">{p.name} · {t({ en: '4 of 4 on', id: '4 dari 4 aktif' })}</span>}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.ul key={key} className="divide-y" initial="h" animate="s" exit="x">
             {p.rules.map((r, k) => {
               const I = r.icon
               return (
                 <motion.li
-                  key={r.name}
+                  key={k}
                   className="flex h-[52px] items-center gap-3 px-4"
                   variants={{
                     h: { opacity: 0, x: 18 },
@@ -471,10 +497,10 @@ export function PresetsDemo() {
                   <NumBadge n={`0${k + 1}`} accent={r.accent} />
                   <span className={clsx('tag w-[104px] justify-center gap-1', ACCENT[r.accent].border, ACCENT[r.accent].text)}>
                     <I className="size-3" weight="bold" />
-                    {r.trig}
+                    {t(r.trig)}
                   </span>
-                  <span className="text-[13px] font-medium">{r.name}</span>
-                  <span className="text-[12px] text-muted-foreground">→ {r.does}</span>
+                  <span className="text-[13px] font-medium">{t(r.name)}</span>
+                  <span className="text-[12px] text-muted-foreground">→ {t(r.does)}</span>
                   <Switch on className="ml-auto" />
                 </motion.li>
               )
@@ -511,6 +537,7 @@ function Art({ hue, size }: { hue: number; size: number }) {
 }
 
 export function SongsDemo() {
+  const t = useT()
   const { ref, i, step, loop, reduce } = useScript(SONG_STEPS)
   const asked = i >= 1
   const added = i >= 2
@@ -518,8 +545,12 @@ export function SongsDemo() {
   const now = skipped ? QUEUE[0] : NOW
   const queue = [...(skipped ? QUEUE.slice(1) : QUEUE), ...(added ? [REQUEST] : [])]
   return (
-    <Stage ref={ref} caption="Song requests" accent="violet" phase={step.phase} phases={['Viewer types !play', 'Nugget queues it', 'Skip or reorder']}>
-      <Panel x={28} y={28} w={220} h={344} title="Live chat" right={<span className="size-2 animate-pulse bg-acc-crimson" />}>
+    <Stage ref={ref} caption={t({ en: 'Song requests', id: 'Request lagu' })}
+      accent="violet"
+      phase={step.phase}
+      phases={t({ en: ['Viewer types !play', 'Nugget queues it', 'Skip or reorder'], id: ['Penonton ketik !play', 'Masuk antrean', 'Skip atau urutkan'] })}
+    >
+      <Panel x={28} y={28} w={220} h={344} title={t(LIVE_CHAT)} right={<span className="size-2 animate-pulse bg-acc-crimson" />}>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-3 text-[12px]">
           {CHAT_SEED.map((m) => (
             <motion.p layout key={m.n} className="leading-snug">
@@ -539,14 +570,14 @@ export function SongsDemo() {
         </div>
       </Panel>
 
-      <Panel x={264} y={28} w={348} h={124} title="Now playing" right={<Bars className="text-acc-violet" />}>
+      <Panel x={264} y={28} w={348} h={124} title={t({ en: 'Now playing', id: 'Sedang diputar' })} right={<Bars className="text-acc-violet" />}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={now.t} className="absolute flex gap-3" style={at(16, 54, 316)} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35 }}>
             <Art hue={now.hue} size={56} />
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-semibold leading-tight">{now.t}</p>
               <p className="text-[11px] text-muted-foreground">
-                {now.a} · asked by @{now.by}
+                {now.a} · {t({ en: 'asked by', id: 'request dari' })} @{now.by}
               </p>
               <div className="mt-3 h-[3px] bg-foreground/15">
                 <motion.div className="h-full bg-acc-violet" initial={{ width: skipped ? '0%' : '35%' }} animate={{ width: '100%' }} transition={{ duration: 40, ease: 'linear' }} />
@@ -559,7 +590,9 @@ export function SongsDemo() {
         </span>
       </Panel>
 
-      <Panel x={264} y={168} w={348} h={204} num="02" accent="violet" title="Queue" right={<span className="label-mono text-[9px] text-muted-foreground">{queue.length} songs</span>}>
+      <Panel x={264} y={168} w={348} h={204} num="02" accent="violet" title={t({ en: 'Queue', id: 'Antrean' })}
+        right={<span className="label-mono text-[9px] text-muted-foreground">{queue.length} {t({ en: 'songs', id: 'lagu' })}</span>}
+      >
         <ul>
           <AnimatePresence initial={false}>
             {queue.map((s, k) => (
@@ -577,7 +610,7 @@ export function SongsDemo() {
                 <span className="min-w-0 flex-1 truncate text-[12px]">
                   {s.t} <span className="text-muted-foreground">· {s.a}</span>
                 </span>
-                {s === REQUEST && <span className="tag border-acc-violet/50 text-acc-violet">New</span>}
+                {s === REQUEST && <span className="tag border-acc-violet/50 text-acc-violet">{t({ en: 'New', id: 'Baru' })}</span>}
                 <span className="font-mono text-[10px] text-muted-foreground">@{s.by}</span>
               </motion.li>
             ))}
@@ -658,14 +691,19 @@ function ThemedMsg({ th, m }: { th: Theme; m: (typeof MSGS)[number] }) {
 }
 
 export function ThemesDemo() {
+  const t = useT()
   const { ref, i, step, reduce } = useScript(TH_STEPS)
   const th: Theme = i >= 8 ? 'rpg' : i >= 6 ? 'arcade' : i >= 4 ? 'comic' : i >= 2 ? 'hud' : 'nugget'
   const copied = i === 10
   return (
-    <Stage ref={ref} caption="Chat overlay · style" accent="pink" phase={step.phase} phases={['Pick a theme', 'Preview it live', 'Copy the OBS link']}>
-      <Panel x={28} y={28} w={268} h={344} num="01" accent="pink" title="Chat overlay" />
+    <Stage ref={ref} caption={t({ en: 'Chat overlay · style', id: 'Overlay chat · gaya' })}
+      accent="pink"
+      phase={step.phase}
+      phases={t({ en: ['Pick a theme', 'Preview it live', 'Copy the OBS link'], id: ['Pilih tema', 'Pratinjau live', 'Salin link OBS'] })}
+    >
+      <Panel x={28} y={28} w={268} h={344} num="01" accent="pink" title={t({ en: 'Chat overlay', id: 'Overlay chat' })} />
       <Label x={44} y={80}>
-        Style · 11 looks
+        {t({ en: 'Style · 11 looks', id: 'Gaya · 11 tampilan' })}
       </Label>
       {STYLES.map((s, k) => (
         <span
@@ -680,13 +718,13 @@ export function ThemesDemo() {
         </span>
       ))}
       <Label x={44} y={240}>
-        Names
+        {t({ en: 'Names', id: 'Nama' })}
       </Label>
       <div className="absolute flex gap-1" style={at(44, 256)}>
         {['#f5b301', '#ef4444', '#a855f7', '#ec4899', '#22c3e6', '#84cc16'].map((c) => (
           <span key={c} className="size-4" style={{ background: c }} />
         ))}
-        <span className="label-mono ml-1.5 self-center text-[8.5px] text-muted-foreground">By role</span>
+        <span className="label-mono ml-1.5 self-center text-[8.5px] text-muted-foreground">{t({ en: 'By role', id: 'Sesuai peran' })}</span>
       </div>
       <div className="absolute flex items-center border px-2.5 font-mono text-[10px] text-muted-foreground" style={at(44, 300, 196, 32)}>
         127.0.0.1:3939/overlay/chat
@@ -697,7 +735,7 @@ export function ThemesDemo() {
       <AnimatePresence>
         {copied && (
           <motion.span {...pop} className="tag absolute border-acc-green/60 bg-background text-acc-green" style={at(196, 340)}>
-            Copied
+            {t({ en: 'Copied', id: 'Tersalin' })}
           </motion.span>
         )}
       </AnimatePresence>
@@ -705,7 +743,7 @@ export function ThemesDemo() {
       <div className="absolute overflow-hidden border" style={at(312, 28, 300, 344)}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(0.45_0.12_250),oklch(0.18_0.04_270)_70%)]" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,oklch(0.25_0.06_150),transparent)]" />
-        <span className="label-mono absolute left-3 top-3 border border-white/20 bg-black/40 px-1.5 py-1 text-[8.5px] text-white/80">OBS preview</span>
+        <span className="label-mono absolute left-3 top-3 border border-white/20 bg-black/40 px-1.5 py-1 text-[8.5px] text-white/80">{t(OBS_PREVIEW)}</span>
         <div className="absolute inset-x-4 bottom-4 flex flex-col gap-3">
           {MSGS.map((m, k) => (
             <AnimatePresence key={m.n} mode="popLayout" initial={false}>
@@ -744,25 +782,32 @@ const TK_STEPS = script([
 
 const SWATCHES = ['#f5a30c', '#ec4899', '#22c3e6', '#84cc16', '#ffffff']
 const GIFTERS = [
-  ['budi', '4,200'],
-  ['sari', '1,050'],
-  ['dimas', '820'],
-  ['ayu', '515'],
-  ['rina', '300'],
-  ['kevin', '120'],
+  ['budi', 4200],
+  ['sari', 1050],
+  ['dimas', 820],
+  ['ayu', 515],
+  ['rina', 300],
+  ['kevin', 120],
 ] as const
+const OBS_PREVIEW: Tr = { en: 'OBS preview', id: 'Pratinjau OBS' }
 const thumbX = (v: number) => 150 + ((v - 20) / 380) * 370
 
 export function TickerDemo() {
+  const t = useT()
+  const lang = useLang()
   const { ref, i, step, reduce } = useScript(TK_STEPS)
   const speed = i >= 3 ? 260 : 90
   const rank = i >= 6 ? SWATCHES[2] : SWATCHES[0]
   const avatars = i >= 8
   return (
-    <Stage ref={ref} caption="Gift leaderboard · ticker" accent="amber" phase={step.phase} phases={['Drag the speed', 'Pick colours', 'OBS updates live']}>
-      <Panel x={28} y={28} w={584} h={204} num="03" accent="amber" title="Gift ticker" />
+    <Stage ref={ref} caption={t({ en: 'Gift leaderboard · ticker', id: 'Leaderboard gift · ticker' })}
+      accent="amber"
+      phase={step.phase}
+      phases={t({ en: ['Drag the speed', 'Pick colours', 'OBS updates live'], id: ['Geser kecepatan', 'Pilih warna', 'OBS ikut berubah'] })}
+    >
+      <Panel x={28} y={28} w={584} h={204} num="03" accent="amber" title={t({ en: 'Gift ticker', id: 'Ticker gift' })} />
       <Label x={44} y={92}>
-        Speed
+        {t({ en: 'Speed', id: 'Kecepatan' })}
       </Label>
       <div className="absolute h-0.5 bg-foreground/15" style={at(150, 96, 370)}>
         <motion.div className="h-full bg-acc-amber" initial={false} animate={{ width: thumbX(speed) - 150 }} transition={{ duration: 0.75, ease: [0.65, 0, 0.35, 1] }} />
@@ -778,21 +823,21 @@ export function TickerDemo() {
         <SpeedReadout to={speed} /> px/s
       </span>
       <Label x={44} y={135}>
-        Rank colour
+        {t({ en: 'Rank colour', id: 'Warna peringkat' })}
       </Label>
       {SWATCHES.map((c, k) => (
         <span key={c} className={clsx('absolute size-6 border-2 transition-colors', rank === c ? 'border-foreground' : 'border-transparent')} style={{ ...at(150 + k * 32, 128), background: c }} />
       ))}
       <Label x={44} y={179}>
-        Avatars
+        {t({ en: 'Avatars', id: 'Avatar' })}
       </Label>
       <Switch on={avatars} style={at(150, 174)} className="absolute" />
 
       <div className="absolute overflow-hidden border" style={at(28, 248, 584, 124)}>
         <div className="absolute inset-0 bg-[linear-gradient(120deg,oklch(0.32_0.08_30),oklch(0.2_0.05_280))]" />
-        <span className="label-mono absolute left-3 top-3 border border-white/20 bg-black/40 px-1.5 py-1 text-[8.5px] text-white/80">OBS preview</span>
+        <span className="label-mono absolute left-3 top-3 border border-white/20 bg-black/40 px-1.5 py-1 text-[8.5px] text-white/80">{t(OBS_PREVIEW)}</span>
         <div className="absolute inset-x-0 bottom-5 flex h-12 items-center bg-[#0c0e13]/80">
-          <span className="z-10 flex h-full shrink-0 items-center bg-acc-amber px-3 font-display text-[13px] font-bold text-black">TOP GIFTERS</span>
+          <span className="z-10 flex h-full shrink-0 items-center bg-acc-amber px-3 font-display text-[13px] font-bold text-black">{t({ en: 'TOP GIFTERS', id: 'TOP GIFTER' })}</span>
           <Marquee speed={reduce ? 0 : speed}>
             {GIFTERS.map(([n, c], k) => (
               <span key={n} className="flex items-center gap-2 whitespace-nowrap px-4 text-[15px] font-semibold text-white">
@@ -810,7 +855,7 @@ export function TickerDemo() {
                     />
                   )}
                 </AnimatePresence>
-                {n} <span className="font-normal text-white/60">({c} Coins)</span>
+                {n} <span className="font-normal text-white/60">({c.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US')} {t({ en: 'Coins', id: 'Koin' })})</span>
                 <span className="pl-4 text-white/30">|</span>
               </span>
             ))}
@@ -867,59 +912,77 @@ function Marquee({ speed, children }: { speed: number; children: React.ReactNode
 
 /* ---------------------------------------------------------------- registry */
 
-export const DEMOS: { id: string; label: string; accent: Accent; icon: Icon; title: string; body: string; Demo: () => React.ReactElement }[] = [
+export const DEMOS: { id: string; label: Tr; accent: Accent; icon: Icon; title: Tr; body: Tr; Demo: () => React.ReactElement }[] = [
   {
     id: 'commands',
-    label: 'Chat commands',
+    label: { en: 'Chat commands', id: 'Perintah chat' },
     accent: 'blue',
     icon: Lightning,
-    title: 'Let chat press the buttons',
-    body: 'Make a rule for !wow, !jump or any word you like. When a viewer types it, Nugget plays a sound, shows an alert, switches an OBS scene or presses a key.',
+    title: { en: 'Let chat press the buttons', id: 'Biar chat yang tekan tombolnya' },
+    body: {
+      en: 'Make a rule for !wow, !jump or any word you like. When a viewer types it, Nugget plays a sound, shows an alert, switches an OBS scene or presses a key.',
+      id: 'Buat aturan untuk !wow, !jump, atau kata apa pun. Saat penonton mengetiknya, Nugget memutar suara, menampilkan alert, mengganti scene OBS, atau menekan tombol.',
+    },
     Demo: CommandDemo,
   },
   {
     id: 'soundboard',
-    label: 'Soundboard',
+    label: { en: 'Soundboard', id: 'Soundboard' },
     accent: 'coral',
     icon: Waveform,
-    title: 'Every sound on a shortcut',
-    body: 'Upload sounds or grab them from MyInstants, give each one a key combo, and fire them mid-game. Interactions can play them too.',
+    title: { en: 'Every sound on a shortcut', id: 'Setiap suara punya shortcut' },
+    body: {
+      en: 'Upload sounds or grab them from MyInstants, give each one a key combo, and fire them mid-game. Interactions can play them too.',
+      id: 'Unggah suara atau ambil dari MyInstants, beri tiap suara kombinasi tombol, lalu putar di tengah game. Interaksi juga bisa memutarnya.',
+    },
     Demo: SoundboardDemo,
   },
   {
     id: 'presets',
-    label: 'Game presets',
+    label: { en: 'Game presets', id: 'Preset game' },
     accent: 'crimson',
     icon: Stack,
-    title: 'One preset per game',
-    body: 'Keep a set of interactions for each game and switch in one click when you change games. Only the selected preset fires.',
+    title: { en: 'One preset per game', id: 'Satu preset per game' },
+    body: {
+      en: 'Keep a set of interactions for each game and switch in one click when you change games. Only the selected preset fires.',
+      id: 'Simpan satu set interaksi untuk tiap game dan ganti sekali klik saat pindah game. Hanya preset yang dipilih yang aktif.',
+    },
     Demo: PresetsDemo,
   },
   {
     id: 'songs',
-    label: 'Song requests',
+    label: { en: 'Song requests', id: 'Request lagu' },
     accent: 'violet',
     icon: Play,
-    title: 'Chat picks the music',
-    body: 'Viewers type !play and a song name. Nugget finds it on YouTube Music, queues it and plays it from the app, with a now-playing card for OBS.',
+    title: { en: 'Chat picks the music', id: 'Chat yang pilih musiknya' },
+    body: {
+      en: 'Viewers type !play and a song name. Nugget finds it on YouTube Music, queues it and plays it from the app, with a now-playing card for OBS.',
+      id: 'Penonton mengetik !play dan judul lagu. Nugget mencarinya di YouTube Music, memasukkannya ke antrean, lalu memutarnya dari aplikasi, lengkap dengan kartu lagu yang sedang diputar untuk OBS.',
+    },
     Demo: SongsDemo,
   },
   {
     id: 'themes',
-    label: 'Chat themes',
+    label: { en: 'Chat themes', id: 'Tema chat' },
     accent: 'pink',
     icon: ChatCircle,
-    title: 'Eleven ways to show chat',
-    body: 'From clean and square to comic, arcade and RPG. Names can take each viewer’s role colour, and the preview changes as you click.',
+    title: { en: 'Eleven ways to show chat', id: 'Sebelas cara menampilkan chat' },
+    body: {
+      en: 'From clean and square to comic, arcade and RPG. Names can take each viewer’s role colour, and the preview changes as you click.',
+      id: 'Dari yang bersih dan kotak sampai komik, arcade, dan RPG. Nama bisa memakai warna peran tiap penonton, dan pratinjaunya langsung berubah saat kamu klik.',
+    },
     Demo: ThemesDemo,
   },
   {
     id: 'ticker',
-    label: 'Gift ticker',
+    label: { en: 'Gift ticker', id: 'Ticker gift' },
     accent: 'amber',
     icon: Crown,
-    title: 'Top gifters on a running line',
-    body: 'A scrolling strip of your top gifters for the bottom of the stream. Set the speed, colours and avatars, and OBS follows along.',
+    title: { en: 'Top gifters on a running line', id: 'Top gifter di teks berjalan' },
+    body: {
+      en: 'A scrolling strip of your top gifters for the bottom of the stream. Set the speed, colours and avatars, and OBS follows along.',
+      id: 'Strip berjalan berisi top gifter kamu untuk bagian bawah stream. Atur kecepatan, warna, dan avatar, lalu OBS langsung mengikuti.',
+    },
     Demo: TickerDemo,
   },
 ]
