@@ -6,8 +6,8 @@ export const DOWNLOAD_PAGE = '/download/'
 
 /** Community links in the footer. TODO: fill in the real invite, profile and address before going live. */
 export const COMMUNITY = {
-  discord: 'https://discord.gg/',
-  tiktok: 'https://www.tiktok.com/',
+  discord: 'https://discord.gg/pM7F6mWqk',
+  tiktok: 'https://www.tiktok.com/@nuggetstream.my.id',
   email: 'support@nuggetstream.my.id',
 }
 
