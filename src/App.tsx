@@ -34,7 +34,7 @@ import { useDocumentTitle, useT, type Text, type Tr } from './i18n'
 
 export default function App() {
   useSmoothScroll()
-  useDocumentTitle({ en: 'Nugget — your TikTok LIVE toolkit', id: 'Nugget — toolkit TikTok LIVE kamu' })
+  useDocumentTitle({ en: 'Nugget — TikTok LIVE Toolkit with OBS Overlays & Alerts', id: 'Nugget — Toolkit TikTok LIVE dengan Overlay OBS & Alert' })
   return (
     <MotionConfig reducedMotion="user">
       <ScrollRuler />
@@ -48,7 +48,7 @@ export default function App() {
         <Setup />
         <Closing />
       </main>
-      <Footer />
+      <Footer home />
     </MotionConfig>
   )
 }
@@ -157,8 +157,8 @@ function Hero() {
         <div className="rise flex flex-col gap-10 [animation-delay:350ms]">
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
             {t({
-              en: 'Nugget connects to your TikTok LIVE and turns likes, gifts, follows and chat into on-stream moments: alerts, leaderboards, goals, song requests and a talking avatar, all as OBS browser sources.',
-              id: 'Nugget terhubung ke TikTok LIVE kamu dan mengubah like, gift, follow, dan chat jadi momen seru di stream: alert, leaderboard, target, request lagu, dan avatar yang ikut bicara, semuanya sebagai browser source OBS.',
+              en: 'Nugget is a free desktop toolkit that connects to your TikTok LIVE and turns likes, gifts, follows and chat into on-stream moments: alerts, leaderboards, goals, song requests and a talking avatar, all as OBS browser sources.',
+              id: 'Nugget adalah toolkit desktop gratis yang terhubung ke TikTok LIVE kamu dan mengubah like, gift, follow, dan chat jadi momen seru di stream: alert, leaderboard, target, request lagu, dan avatar yang ikut bicara, semuanya sebagai browser source OBS.',
             })}
           </p>
           <DownloadCta id="download" />

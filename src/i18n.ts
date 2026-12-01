@@ -27,6 +27,8 @@ function saved(): Lang | null {
  * 4. otherwise English.
  */
 function detect(): Lang {
+  // Prerendering (no browser): the static HTML is English; the client re-detects on load.
+  if (typeof window === 'undefined') return 'en'
   const s = saved()
   if (s) return s
   const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
@@ -43,7 +45,7 @@ let current: Lang = detect()
 const listeners = new Set<() => void>()
 
 function apply() {
-  document.documentElement.lang = current
+  if (typeof document !== 'undefined') document.documentElement.lang = current
 }
 apply()
 
@@ -65,7 +67,7 @@ function subscribe(l: () => void) {
 }
 
 export function useLang(): Lang {
-  return useSyncExternalStore(subscribe, () => current)
+  return useSyncExternalStore(subscribe, () => current, () => current)
 }
 
 /** Copy that is either the same in every language (names, brands) or translated. */

@@ -25,7 +25,7 @@ const PLATFORMS: Platform[] = [
 
 export default function DownloadPage() {
   useSmoothScroll()
-  useDocumentTitle({ en: 'Download Nugget', id: 'Unduh Nugget' })
+  useDocumentTitle({ en: 'Download Nugget for Windows & Linux — TikTok LIVE Toolkit', id: 'Unduh Nugget untuk Windows & Linux — Toolkit TikTok LIVE' })
   const t = useT()
   return (
     <MotionConfig reducedMotion="user">

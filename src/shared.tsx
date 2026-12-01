@@ -216,11 +216,28 @@ function Community() {
   )
 }
 
-export function Footer() {
+const SITE_LINKS: { href: string; label: Tr }[] = [
+  ...NAV,
+  { href: DOWNLOAD_PAGE, label: { en: 'Download', id: 'Unduh' } },
+  { href: DASHBOARD_URL, label: { en: 'Account', id: 'Akun' } },
+]
+
+export function Footer({ home }: { home?: boolean }) {
   const t = useT()
+  const base = home ? '' : '/'
   return (
     <footer className="mx-auto max-w-[1440px] border-x border-t">
       <Community />
+      <nav aria-label={t({ en: 'Site', id: 'Situs' })} className="label-mono flex flex-wrap gap-x-8 gap-y-3 border-b px-4 py-6 md:px-10">
+        <a href={home ? '#top' : '/'} className="text-muted-foreground transition-colors hover:text-foreground">
+          {t({ en: 'Home', id: 'Beranda' })}
+        </a>
+        {SITE_LINKS.map((l) => (
+          <a key={l.href} href={l.href.startsWith('#') ? base + l.href : l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+            {t(l.label)}
+          </a>
+        ))}
+      </nav>
       <div className="label-mono flex flex-col gap-4 px-4 py-8 text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:px-10">
         <span className="flex items-center gap-2.5">
           <span className={clsx('size-2', RELEASED ? 'bg-acc-green' : 'bg-acc-amber')} />

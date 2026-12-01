@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { EASE_OUT } from './smooth'
@@ -81,6 +81,10 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
   const reduce = useReducedMotion()
+  // The HTML carries the real number (crawlers, no-JS); zero it before the first paint so it can count up.
+  useLayoutEffect(() => {
+    if (ref.current && !reduce) ref.current.textContent = '0'
+  }, [reduce])
   useEffect(() => {
     const el = ref.current
     if (!el || !inView) return
@@ -93,7 +97,7 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
   }, [inView, to, reduce])
   return (
     <span ref={ref} className={className}>
-      {reduce ? to : 0}
+      {to}
     </span>
   )
 }
