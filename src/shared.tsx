@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { motion, useScroll } from 'motion/react'
 import { ArrowUpRight, Broadcast, DiscordLogo, DownloadSimple, EnvelopeSimple, SignIn, SquaresFour, TiktokLogo, type Icon } from '@phosphor-icons/react'
 import icon from './assets/icon.png'
-import { ACCENT, COMMUNITY, DASHBOARD_URL, DOWNLOAD_PAGE, DOWNLOADS, RELEASED, type Accent } from './config'
+import { ACCENT, COMMUNITY, DASHBOARD_URL, DOWNLOAD_PAGE, DOWNLOADS, GALLERY_PAGE, RELEASED, type Accent } from './config'
 import { NumBadge, SectionStrip } from './ui'
 import { Appear, ScrollProgressBar, Words } from './motion'
 import { setLang, useLang, useT, type Lang, type Text, type Tr } from './i18n'
@@ -46,7 +46,11 @@ const NAV: { href: string; label: Tr }[] = [
   { href: '#tour', label: { en: 'Tour', id: 'Tur' } },
   { href: '#pricing', label: { en: 'Pricing', id: 'Harga' } },
   { href: '#setup', label: { en: 'Setup', id: 'Cara mulai' } },
+  { href: GALLERY_PAGE, label: { en: 'Gallery', id: 'Galeri' } },
 ]
+
+/** Section anchors (#...) need the landing page in front of them when we're on another page; real paths stay as-is. */
+const navHref = (href: string, base: string) => (href.startsWith('#') ? base + href : href)
 
 function Logo({ home }: { home?: boolean }) {
   const t = useT()
@@ -68,7 +72,7 @@ export function Header({ home }: { home?: boolean }) {
         <Logo home={home} />
         <nav className="hidden items-center md:flex" aria-label="Sections">
           {NAV.map((n) => (
-            <a key={n.href} href={base + n.href} className="label-mono px-4 py-2 text-muted-foreground transition-colors hover:text-foreground">
+            <a key={n.href} href={navHref(n.href, base)} className="label-mono px-4 py-2 text-muted-foreground transition-colors hover:text-foreground">
               {t(n.label)}
             </a>
           ))}
@@ -233,7 +237,7 @@ export function Footer({ home }: { home?: boolean }) {
           {t({ en: 'Home', id: 'Beranda' })}
         </a>
         {SITE_LINKS.map((l) => (
-          <a key={l.href} href={l.href.startsWith('#') ? base + l.href : l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+          <a key={l.href} href={navHref(l.href, base)} className="text-muted-foreground transition-colors hover:text-foreground">
             {t(l.label)}
           </a>
         ))}

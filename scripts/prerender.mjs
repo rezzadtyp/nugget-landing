@@ -9,6 +9,7 @@ const { render } = await import(pathToFileURL(resolve(root, 'dist-ssr/entry-serv
 const PAGES = [
   { page: 'main', file: 'dist/index.html' },
   { page: 'download', file: 'dist/download/index.html' },
+  { page: 'gallery', file: 'dist/gallery/index.html' },
 ]
 
 for (const { page, file } of PAGES) {

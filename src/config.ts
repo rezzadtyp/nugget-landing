@@ -4,6 +4,9 @@ export const RELEASED = true
 /** The separate download page (download/index.html). */
 export const DOWNLOAD_PAGE = '/download/'
 
+/** The overlay gallery page (gallery/index.html). */
+export const GALLERY_PAGE = '/gallery/'
+
 /** Community links in the footer. TODO: fill in the real invite, profile and address before going live. */
 export const COMMUNITY = {
   discord: 'https://discord.gg/pM7F6mWqk',
@@ -17,8 +20,8 @@ export const DASHBOARD_URL = 'https://dash.nuggetstream.my.id'
 /** Where the installers live (same bucket the in-app updater reads). Bump the versions after each release. */
 export const RELEASES = 'https://down.nuggetstream.my.id/nugget'
 export const DOWNLOADS = {
-  windows: { version: '1.0.1', file: 'Nugget-1.0.1-win-x64.exe', label: 'Windows', note: { en: '64-bit installer', id: 'Installer 64-bit' } },
-  linux: { version: '1.0.1', file: 'Nugget-1.0.1-linux-x86_64.AppImage', label: 'Linux', note: { en: 'AppImage', id: 'AppImage' } },
+  windows: { version: '1.0.2', file: 'Nugget-1.0.2-win-x64.exe', label: 'Windows', note: { en: '64-bit installer', id: 'Installer 64-bit' } },
+  linux: { version: '1.0.2', file: 'Nugget-1.0.2-linux-x86_64.AppImage', label: 'Linux', note: { en: 'AppImage', id: 'AppImage' } },
 } as const
 /** Flip to true once the installers are uploaded; until then the download buttons go nowhere. */
 export const DOWNLOAD_LINKS_READY = true
