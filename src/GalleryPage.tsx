@@ -37,7 +37,7 @@ export default function GalleryPage() {
       <Header />
       <main>
         <section id="gallery" className="mx-auto max-w-[1440px] border-x">
-          <SectionStrip index="01" label={t({ en: 'Gallery', id: 'Galeri' })} right={`${ALL_ITEMS.length} ${t({ en: 'overlays', id: 'overlay' })}`} />
+          {/*<SectionStrip index="01" label={t({ en: 'Gallery', id: 'Galeri' })} right={`${ALL_ITEMS.length} ${t({ en: 'overlays', id: 'overlay' })}`} />*/}
           <div className="grid gap-8 px-4 pb-10 pt-16 md:px-10 md:pb-14 md:pt-24 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
             <Words
               as="h1"
@@ -65,7 +65,7 @@ export default function GalleryPage() {
         ) : (
           CATEGORIES.map((cat, i) => (
             <section key={cat.id} className="mx-auto max-w-[1440px] border-x">
-              <SectionStrip index={pad(i + 2)} label={t(cat.title)} right={t(cat.blurb)} />
+              <SectionStrip index={pad(i + 1)} label={t(cat.title)} right={t(cat.blurb)} />
               <div className="px-4 py-8 md:px-10 md:py-10">
                 <GalleryGrid items={cat.items} onOpen={setOpenId} />
               </div>
